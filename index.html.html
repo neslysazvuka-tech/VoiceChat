@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure P2P Audio Call</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .disconnected { background: #ffebee; color: #c62828; }
+        .connected { background: #e8f5e8; color: #2e7d32; }
+        .calling { background: #fff3e0; color: #ef6c00; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            background: #667eea;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #5a6fd8;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .call-btn {
+            background: #4CAF50;
+        }
+
+        .end-btn {
+            background: #f44336;
+        }
+
+        .code-box {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .debug {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .step {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 4px solid #667eea;
+            background: #f8f9fa;
+        }
+
+        .test-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .test-buttons button {
+            flex: 1;
+            background: #ff9800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔒 P2P Audio Call</h1>
+        
+        <div id="status" class="status disconnected">
+            Отключен
+        </div>
+
+        <!-- Шаг 1: Создание звонка -->
+        <div id="step1">
+            <div class="step">
+                <h3>Шаг 1: Создать звонок</h3>
+                <button id="createCallBtn">Создать звонок</button>
+            </div>
+        </div>
+
+        <!-- Шаг 2: Отправка офера -->
+        <div id="step2" class="hidden">
+            <div class="step">
+                <h3>Шаг 2: Отправьте этот код собеседнику</h3>
+                <div id="offerCode" class="code-box">Здесь появится код...</div>
+                <button id="copyOfferBtn">📋 Скопировать код</button>
+                <div class="test-buttons">
+                    <button id="simulateAnswerBtn">🧪 Тест: Симулировать ответ</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Шаг 3: Принятие звонка -->
+        <div id="step3" class="hidden">
+            <div class="step">
+                <h3>Шаг 3: Принять звонок</h3>
+                <div id="answerCode" class="code-box">Здесь появится ответ...</div>
+                <button id="copyAnswerBtn">📋 Скопировать ответ</button>
+                <div class="test-buttons">
+                    <button id="simulateAcceptBtn">🧪 Тест: Завершить подключение</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Управление звонком -->
+        <div id="callControls" class="hidden">
+            <button class="call-btn" id="startAudioBtn">🎤 Включить звук</button>
+            <button class="end-btn" id="endCallBtn">📞 Завершить звонок</button>
+            
+            <div style="margin-top: 15px;">
+                <button id="testMicBtn">🎵 Тест микрофона</button>
+                <button id="testSpeakerBtn">🔊 Тест динамиков</button>
+            </div>
+        </div>
+
+        <!-- Прямое подключение -->
+        <div style="margin-top: 20px; padding: 15px; background: #e3f2fd; border-radius: 8px;">
+            <h3>⚡ Прямое подключение</h3>
+            <input type="text" id="directInput" placeholder="Вставьте код офера или ответа" style="width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 5px;">
+            <button id="processInputBtn">Подключиться</button>
+        </div>
+
+        <div class="debug">
+            <strong>Отладочная информация:</strong>
+            <div id="debug"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
